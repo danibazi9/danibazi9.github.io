@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://danibazi9.github.io/sitemap.xml
