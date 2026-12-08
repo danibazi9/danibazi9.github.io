@@ -1,5 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
-  <rect width="64" height="64" rx="15" fill="#0b6466"/>
-  <text x="30" y="47" text-anchor="middle" font-family="Iowan Old Style, Charter, Georgia, serif" font-size="44" fill="#fbf8f2">d</text>
-  <circle cx="49" cy="15" r="5" fill="#e0794b"/>
+  <rect width="64" height="64" rx="14" fill="#0b6466"/>
+  <circle cx="24.5" cy="38.5" r="12.5" fill="none" stroke="#fdfcf9" stroke-width="8.25"/>
+  <path d="M37.0 51.0V13" fill="none" stroke="#fdfcf9" stroke-width="8.25" stroke-linecap="round"/>
+  <circle cx="51.5" cy="12.5" r="5.5" fill="#f08f62"/>
 </svg>

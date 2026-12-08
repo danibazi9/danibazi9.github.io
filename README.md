@@ -14,7 +14,7 @@ scripts, fonts or trackers.
 | `cv/index.html` | Full CV (also designed to print to PDF) |
 | `cv/Danial-Bazmandeh-CV.pdf` | The CV as a PDF, linked from both pages |
 | `assets/css/site.css` | All styles, light and dark |
-| `assets/js/site.js` | Theme switch, email link, menu highlighting |
+| `assets/js/site.js` | Theme switch, email link and copy button, menu highlighting, scroll effects |
 | `assets/img/` | Portrait, icons and the link-preview image (`og.png`) |
 | `assets/fonts/` | Atkinson Hyperlegible Next (SIL Open Font License, see `LICENSE.md` there) |
 

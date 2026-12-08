@@ -19,19 +19,19 @@
 
 :root {
   color-scheme: light;
-  --bg: #f6f2ea;
-  --bg-2: #eee7da;
-  --surface: #fbf8f2;
+  --bg: #fdfcf9;
+  --bg-2: #f6f2ea;
+  --surface: #ffffff;
   --ink: #1d1b18;
   --ink-2: #47423a;
-  --muted: #655e53;
-  --rule: #ddd4c4;
-  --rule-strong: #bfb39d;
+  --muted: #625b50;
+  --rule: #e9e3d7;
+  --rule-strong: #cdc2ae;
   --accent: #0b6466;
   --accent-soft: #d6e7e3;
   --warm: #a4431c;
   --warm-soft: #f3e0d3;
-  --header-bg: rgb(246 242 234 / 0.86);
+  --header-bg: rgb(253 252 249 / 0.86);
 
   --serif: "Iowan Old Style", "Charter", "Bitstream Charter", "Sitka Text", Cambria, Georgia, serif;
   --sans: "Atkinson Hyperlegible Next", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
@@ -198,28 +198,12 @@ var { font-style: italic; font-family: var(--serif); }
   margin-right: auto;
 }
 .brand:hover { color: inherit; }
-.brand__mark {
-  position: relative;
-  display: grid;
-  place-items: center;
-  width: 2rem; height: 2rem;
-  border-radius: 9px;
-  background: var(--accent);
-  color: var(--surface);
-  font-family: var(--serif);
-  font-size: 1.3rem;
-  line-height: 1;
-  padding-bottom: 0.12rem;
-}
-:root[data-theme="dark"] .brand__mark { color: var(--bg); }
-@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .brand__mark { color: var(--bg); } }
-.brand__dot {
-  position: absolute;
-  right: 0.3rem; top: 0.3rem;
-  width: 0.32rem; height: 0.32rem;
-  border-radius: 50%;
-  background: var(--warm);
-}
+.brand__mark { width: 2rem; height: 2rem; flex: none; overflow: visible; }
+.brand__tile { fill: var(--accent); }
+.brand__ink { fill: none; stroke: var(--surface); stroke-width: 8.25; stroke-linecap: round; }
+:root[data-theme="dark"] .brand__ink { stroke: var(--bg); }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .brand__ink { stroke: var(--bg); } }
+.brand__dot { fill: var(--warm); }
 .brand__name { font-family: var(--serif); font-size: 1.08rem; letter-spacing: 0.005em; }
 
 .site-nav ul { display: flex; gap: 0.25rem; }
@@ -777,6 +761,84 @@ var { font-style: italic; font-family: var(--serif); }
 .lost h1 { font-family: var(--serif); font-size: clamp(2.5rem, 6vw, 4rem); line-height: 1.05; }
 .lost p { color: var(--ink-2); max-width: 46ch; }
 
+/* ---------- Interaction ---------- */
+
+:root { --ease: cubic-bezier(0.2, 0.7, 0.2, 1); }
+
+/* Links: the underline thickens and takes the accent colour */
+a {
+  transition: color 0.2s var(--ease), text-decoration-color 0.2s var(--ease),
+    text-decoration-thickness 0.2s var(--ease), text-underline-offset 0.2s var(--ease);
+}
+a:hover { text-decoration-thickness: 2px; text-underline-offset: 0.26em; }
+
+/* Buttons lift a little; their icons point the way */
+.button {
+  transition: background-color 0.2s var(--ease), border-color 0.2s var(--ease),
+    color 0.2s var(--ease), transform 0.2s var(--ease), box-shadow 0.2s var(--ease);
+}
+.button .icon, .button__arrow { transition: transform 0.25s var(--ease); }
+.button:active { transform: translateY(0) scale(0.98); }
+.button:hover, .button:focus-visible { transform: translateY(-2px); box-shadow: 0 10px 22px -12px rgb(0 0 0 / 0.45); }
+.button--primary:hover, .button--primary:focus-visible { box-shadow: 0 12px 26px -12px rgb(11 100 102 / 0.65); }
+.button--primary:hover .icon, .button--primary:focus-visible .icon { transform: translateY(2px); }
+.button--arrow:hover .button__arrow, .button--arrow:focus-visible .button__arrow { transform: translateX(3px); }
+.button__arrow { display: inline-block; }
+
+/* Header */
+.site-nav a { transition: background-color 0.2s var(--ease), color 0.2s var(--ease); }
+.brand__mark { transition: transform 0.3s var(--ease); }
+.brand:hover .brand__mark, .brand:focus-visible .brand__mark { transform: rotate(-8deg); }
+.theme-toggle { transition: color 0.2s, border-color 0.2s, background-color 0.2s; }
+.theme-toggle:hover { background: var(--bg-2); }
+.theme-toggle .icon { transition: transform 0.4s var(--ease); }
+.theme-toggle:hover .icon, .theme-toggle:focus-visible .icon { transform: rotate(-25deg); }
+
+/* Portrait: the frame slides out a little */
+.hero__portrait::before { transition: transform 0.45s var(--ease), border-color 0.45s var(--ease); }
+.portrait img { transition: transform 0.7s var(--ease); transform-origin: 50% 100%; }
+@media (hover: hover) {
+  .hero__portrait:hover::before { transform: translate(20px, 20px); border-color: var(--accent); }
+  .hero__portrait:hover .portrait img { transform: scale(1.03); }
+}
+
+/* Reading aids: the item under the pointer is marked */
+.timeline > li::before { transition: background-color 0.25s, border-color 0.25s, transform 0.25s var(--ease); }
+.interests .icon { transition: background-color 0.25s, color 0.25s, transform 0.3s var(--ease); }
+.honours li::before { transition: transform 0.3s var(--ease); }
+.beyond__photo img { transition: transform 0.4s var(--ease), box-shadow 0.4s var(--ease); }
+@media (hover: hover) {
+  .timeline > li:hover::before { border-color: var(--accent); background: var(--accent); transform: scale(1.3); }
+  .interests li:hover .icon { background: var(--accent); color: var(--surface); transform: rotate(-8deg) scale(1.08); }
+  .honours li:hover::before { transform: rotate(135deg) scale(1.2); }
+  .beyond__photo:hover img { transform: translateY(-4px); box-shadow: 0 18px 34px -18px rgb(0 0 0 / 0.5); }
+}
+
+/* Contact */
+.contact__email { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem 1rem; }
+.contact__links a span { display: inline-block; transition: transform 0.2s var(--ease); }
+.contact__links a:hover span, .contact__links a:focus-visible span { transform: translate(2px, -2px); }
+.copy-button {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.35rem 0.8rem;
+  border: 1px solid var(--rule-strong);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--ink-2);
+  font: 600 0.85rem/1.2 var(--sans);
+  cursor: pointer;
+  transition: color 0.2s, border-color 0.2s, background-color 0.2s, transform 0.2s var(--ease);
+}
+.copy-button:hover { color: var(--ink); border-color: var(--ink); transform: translateY(-1px); }
+.copy-button.is-done { color: var(--accent); border-color: var(--accent); }
+.copy-button[hidden] { display: none; }
+
+/* Sections rise into view (only when scripts run and motion is welcome) */
+.js-reveal .reveal { opacity: 0; transform: translateY(16px); transition: opacity 0.7s var(--ease), transform 0.7s var(--ease); }
+.js-reveal .reveal.is-visible { opacity: 1; transform: none; }
+
 /* ---------- Responsive ---------- */
 
 @media (max-width: 1020px) {
@@ -814,6 +876,7 @@ var { font-style: italic; font-family: var(--serif); }
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
   *, *::before, *::after { transition: none !important; animation: none !important; }
+  .js-reveal .reveal { opacity: 1; transform: none; }
 }
 
 /* ---------- Print (the CV page is designed to print to PDF) ---------- */
@@ -828,7 +891,8 @@ var { font-style: italic; font-family: var(--serif); }
     --accent: #0b6466;
   }
   body { font-size: 9.6pt; line-height: 1.42; background: #fff; }
-  .site-header, .site-footer, .skip, .cv-head__actions, .no-print { display: none !important; }
+  .site-header, .site-footer, .skip, .cv-head__actions, .no-print, .copy-button { display: none !important; }
+  .reveal { opacity: 1 !important; transform: none !important; }
   .wrap { max-width: none; padding: 0; }
   a { text-decoration: none; color: inherit; }
   .cv-head { padding-block: 0 0.6rem; align-items: start; }
