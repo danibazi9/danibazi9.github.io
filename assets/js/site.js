@@ -3,30 +3,49 @@
 
   const root = document.documentElement;
   const darkQuery = window.matchMedia('(prefers-color-scheme: dark)');
+  const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
 
   // ----- Theme -----
   const currentTheme = () => root.dataset.theme || (darkQuery.matches ? 'dark' : 'light');
 
   const toggle = document.querySelector('[data-theme-toggle]');
-  const labelToggle = () => {
-    if (!toggle) return;
-    toggle.setAttribute('aria-label', currentTheme() === 'dark' ? 'Switch to light theme' : 'Switch to dark theme');
-  };
-  const announceTheme = () => {
-    labelToggle();
-    document.dispatchEvent(new CustomEvent('themechange', { detail: currentTheme() }));
+  const themeColors = document.querySelectorAll('meta[name="theme-color"]');
+  const syncTheme = () => {
+    if (toggle) {
+      toggle.setAttribute('aria-label', currentTheme() === 'dark' ? 'Switch to light theme' : 'Switch to dark theme');
+    }
+    // A theme picked on the page also colours the browser's toolbar
+    if (root.dataset.theme) {
+      const bg = getComputedStyle(root).getPropertyValue('--bg').trim();
+      themeColors.forEach((meta) => meta.setAttribute('content', bg));
+    }
   };
 
   if (toggle) {
     toggle.addEventListener('click', () => {
       const next = currentTheme() === 'dark' ? 'light' : 'dark';
-      root.dataset.theme = next;
-      try { localStorage.setItem('theme', next); } catch (e) { /* storage unavailable */ }
-      announceTheme();
+      const apply = () => {
+        root.dataset.theme = next;
+        try { localStorage.setItem('theme', next); } catch (e) { /* storage unavailable */ }
+        syncTheme();
+      };
+      if (!document.startViewTransition || reducedMotion.matches) { apply(); return; }
+      // The new theme spreads out in a circle from the button
+      const box = toggle.getBoundingClientRect();
+      const x = box.left + box.width / 2;
+      const y = box.top + box.height / 2;
+      const radius = Math.hypot(Math.max(x, window.innerWidth - x), Math.max(y, window.innerHeight - y));
+      const transition = document.startViewTransition(apply);
+      transition.ready.then(() => {
+        root.animate(
+          { clipPath: [`circle(0px at ${x}px ${y}px)`, `circle(${radius}px at ${x}px ${y}px)`] },
+          { duration: 600, easing: 'cubic-bezier(0.2, 0.7, 0.2, 1)', pseudoElement: '::view-transition-new(root)' }
+        );
+      }).catch(() => { /* the theme is applied either way */ });
     });
   }
-  darkQuery.addEventListener('change', () => { if (!root.dataset.theme) announceTheme(); });
-  labelToggle();
+  darkQuery.addEventListener('change', syncTheme);
+  syncTheme();
 
   // ----- Email (assembled here so the address is not in the page source) -----
   document.querySelectorAll('[data-email]').forEach((link) => {
@@ -35,25 +54,39 @@
     link.textContent = address;
   });
 
-  // ----- Header border once the page scrolls -----
+  // ----- Header border and the back-to-top button, once the page scrolls -----
   const header = document.querySelector('.site-header');
-  if (header) {
-    const onScroll = () => header.classList.toggle('is-scrolled', window.scrollY > 8);
-    onScroll();
-    window.addEventListener('scroll', onScroll, { passive: true });
+  const toTop = document.querySelector('[data-to-top]');
+  const onScroll = () => {
+    const y = window.scrollY;
+    if (header) header.classList.toggle('is-scrolled', y > 8);
+    if (toTop) toTop.classList.toggle('is-shown', y > window.innerHeight * 0.9);
+  };
+  onScroll();
+  window.addEventListener('scroll', onScroll, { passive: true });
+
+  if (toTop) {
+    toTop.addEventListener('click', (event) => {
+      event.preventDefault();
+      window.scrollTo({ top: 0, behavior: reducedMotion.matches ? 'auto' : 'smooth' });
+      // From the keyboard, carry on from the top of the page
+      const brand = document.querySelector('.brand');
+      if (event.detail === 0 && brand) brand.focus({ preventScroll: true });
+      else toTop.blur();
+    });
   }
 
-  // ----- Highlight the section in view -----
+  // ----- Highlight the menu item for the section in view -----
   const navLinks = [...document.querySelectorAll('.site-nav a[href^="#"]')];
-  const sections = navLinks
-    .map((a) => document.querySelector(a.getAttribute('href')))
-    .filter(Boolean);
-  if (sections.length && 'IntersectionObserver' in window) {
+  const sections = document.querySelectorAll('main > section');
+  if (navLinks.length && sections.length && 'IntersectionObserver' in window) {
     const observer = new IntersectionObserver((entries) => {
       entries.forEach((entry) => {
         if (!entry.isIntersecting) return;
+        // Sections without a menu item (the opening, Education, Contact) clear it
+        const id = entry.target.id;
         navLinks.forEach((a) => {
-          const on = a.getAttribute('href') === '#' + entry.target.id;
+          const on = id !== '' && a.getAttribute('href') === '#' + id;
           a.classList.toggle('is-current', on);
           if (on) a.setAttribute('aria-current', 'location');
           else a.removeAttribute('aria-current');
@@ -89,8 +122,7 @@
     });
   }
 
-  const motionOK = !window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  if (!motionOK || !('IntersectionObserver' in window)) return;
+  if (reducedMotion.matches || !('IntersectionObserver' in window)) return;
 
   // ----- Count the teaching numbers up when they come into view -----
   document.querySelectorAll('.stats dd').forEach((dd) => {
@@ -132,7 +164,13 @@
       if (!entry.isIntersecting) return;
       const el = entry.target;
       el.classList.add('is-visible');
-      el.addEventListener('transitionend', () => { el.style.transitionDelay = ''; }, { once: true });
+      // Drop the stagger once this element has arrived, so hover stays quick
+      const settle = (event) => {
+        if (event.target !== el) return;
+        el.style.transitionDelay = '';
+        el.removeEventListener('transitionend', settle);
+      };
+      el.addEventListener('transitionend', settle);
       revealer.unobserve(el);
     });
   }, { rootMargin: '0px 0px -8% 0px' });

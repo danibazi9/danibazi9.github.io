@@ -27,6 +27,10 @@ scripts, fonts or trackers.
   save it over `cv/Danial-Bazmandeh-CV.pdf`. The page has print styles, so the
   menu and buttons are left out automatically.
 - **Date:** update "Updated …" in the footer and `<lastmod>` in `sitemap.xml`.
+- **Styles and scripts:** after changing `site.css` or `site.js`, change the
+  `?v=` value after its name in `index.html`, `cv/index.html` and `404.html`
+  (any new value works). Browsers then load the new file instead of a copy
+  they cached from the previous version.
 
 ## Preview locally
 
