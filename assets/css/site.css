@@ -852,6 +852,12 @@ a:focus-visible .link-arrow { transform: translateX(3px); }
   .hero__text > :nth-child(6) { animation-delay: 0.35s; }
   .portrait { animation: settle 0.9s var(--ease) 0.15s backwards; }
   .hero__portrait::before { animation: frame-in 0.8s var(--ease) 0.6s backwards; }
+
+  /* The CV and 404 headings arrive the same way */
+  .cv-head > div:first-child > *, .cv-head__actions, .lost > * { animation: rise 0.8s var(--ease) backwards; }
+  .cv-head > div:first-child > :nth-child(2), .lost > :nth-child(2) { animation-delay: 0.07s; }
+  .cv-head > div:first-child > :nth-child(3), .lost > :nth-child(3) { animation-delay: 0.14s; }
+  .cv-head__actions, .lost > :nth-child(4) { animation-delay: 0.21s; }
 }
 
 /* Portrait: the frame slides out a little */
@@ -1012,6 +1018,7 @@ a:focus-visible .link-arrow { transform: translateX(3px); }
   body { font-size: 9.6pt; line-height: 1.42; background: #fff; }
   .site-header, .site-footer, .skip, .cv-head__actions, .no-print, .copy-button, .to-top { display: none !important; }
   .reveal { opacity: 1 !important; transform: none !important; }
+  *, *::before, *::after { animation: none !important; transition: none !important; }
   .wrap { max-width: none; padding: 0; }
   a { text-decoration: none; color: inherit; }
   .cv-head { padding-block: 0 0.6rem; align-items: start; }

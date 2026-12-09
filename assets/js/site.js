@@ -151,11 +151,12 @@
     counter.observe(dd);
   });
 
-  // ----- Let the home page sections rise into view -----
+  // ----- Let sections rise into view as they scroll in -----
   const revealTargets = document.querySelectorAll(
     '.section .section__title, .section .section__intro, .section .prose, .research-note, .section .tags,' +
     '.pubs, .timeline > li, .stats > div, .teach__school, .edu > li, .honours li, .beyond__photo,' +
-    '.interests li, .verse, .contact__email, .contact__links'
+    '.interests li, .verse, .contact__email, .contact__links,' +
+    '.cv-section > h2, .cv-section > p, .cv-item, .cv-skills > p, .cv-section > div:not([class]) > *'
   );
   if (!revealTargets.length) return;
   root.classList.add('js-reveal');
